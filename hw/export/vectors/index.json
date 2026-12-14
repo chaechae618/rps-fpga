@@ -1,0 +1,222 @@
+[
+ {
+  "name": "img00",
+  "label": "paper",
+  "golden": "paper",
+  "logits": [
+   -4189,
+   52136,
+   27839,
+   -94056
+  ]
+ },
+ {
+  "name": "img01",
+  "label": "rock",
+  "golden": "rock",
+  "logits": [
+   70572,
+   -32666,
+   -7679,
+   -40469
+  ]
+ },
+ {
+  "name": "img02",
+  "label": "paper",
+  "golden": "paper",
+  "logits": [
+   -13006,
+   35551,
+   26111,
+   -62406
+  ]
+ },
+ {
+  "name": "img03",
+  "label": "rock",
+  "golden": "rock",
+  "logits": [
+   15505,
+   -21839,
+   -8028,
+   -9236
+  ]
+ },
+ {
+  "name": "img04",
+  "label": "none",
+  "golden": "none",
+  "logits": [
+   -20411,
+   -20993,
+   -17022,
+   38086
+  ]
+ },
+ {
+  "name": "img05",
+  "label": "none",
+  "golden": "none",
+  "logits": [
+   -20778,
+   -20854,
+   -16039,
+   36890
+  ]
+ },
+ {
+  "name": "img06",
+  "label": "none",
+  "golden": "none",
+  "logits": [
+   -19971,
+   -20814,
+   -17218,
+   37882
+  ]
+ },
+ {
+  "name": "img07",
+  "label": "scissors",
+  "golden": "scissors",
+  "logits": [
+   5417,
+   -6646,
+   12601,
+   -28529
+  ]
+ },
+ {
+  "name": "img08",
+  "label": "paper",
+  "golden": "paper",
+  "logits": [
+   -5821,
+   38946,
+   9711,
+   -57930
+  ]
+ },
+ {
+  "name": "img09",
+  "label": "rock",
+  "golden": "rock",
+  "logits": [
+   67618,
+   -12506,
+   -11681,
+   -63387
+  ]
+ },
+ {
+  "name": "img10",
+  "label": "none",
+  "golden": "none",
+  "logits": [
+   -20631,
+   -20980,
+   -17321,
+   38902
+  ]
+ },
+ {
+  "name": "img11",
+  "label": "rock",
+  "golden": "rock",
+  "logits": [
+   34033,
+   -12342,
+   -9433,
+   -32590
+  ]
+ },
+ {
+  "name": "img12",
+  "label": "none",
+  "golden": "none",
+  "logits": [
+   -8671,
+   -26430,
+   -17382,
+   31982
+  ]
+ },
+ {
+  "name": "img13",
+  "label": "none",
+  "golden": "rock",
+  "logits": [
+   19304,
+   -11194,
+   -4375,
+   -15028
+  ]
+ },
+ {
+  "name": "img14",
+  "label": "none",
+  "golden": "none",
+  "logits": [
+   -14440,
+   -22601,
+   -15907,
+   34416
+  ]
+ },
+ {
+  "name": "img15",
+  "label": "none",
+  "golden": "none",
+  "logits": [
+   -2512,
+   -29801,
+   -20468,
+   28515
+  ]
+ },
+ {
+  "name": "img16",
+  "label": "rock",
+  "golden": "rock",
+  "logits": [
+   52091,
+   -37948,
+   34434,
+   -70262
+  ]
+ },
+ {
+  "name": "img17",
+  "label": "rock",
+  "golden": "rock",
+  "logits": [
+   17190,
+   -17231,
+   -11913,
+   -12209
+  ]
+ },
+ {
+  "name": "img18",
+  "label": "rock",
+  "golden": "rock",
+  "logits": [
+   15806,
+   -33164,
+   -7529,
+   10575
+  ]
+ },
+ {
+  "name": "img19",
+  "label": "paper",
+  "golden": "rock",
+  "logits": [
+   6837,
+   -23709,
+   -10032,
+   806
+  ]
+ }
+]

@@ -1,0 +1,2 @@
+#!/bin/sh
+exec "$REAL_TOOLCHAIN/arm-linux-gnueabihf-gcc.exe" -B"$GCC_RT" -L"$GCC_RT" -fcommon "$@"

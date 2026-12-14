@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Datasets, downloads and large checkpoints (see README "Prepare the training data")
+rps/data/
+rps/downloads/
+rps/runs/
+rps/rps_resnet18/dataset/
+rps/rps_resnet18/compile/
+*.caffemodel
+*.pth
+*.elf
+
+# Vivado / Vitis generated projects and logs
+.Xil/
+*.jou
+*.log
+!rps/runs_*.log
+*.backup.*
+dfx_runtime.txt
+hw/syn/out/
+hw/sim/work/
+hw/vivado/tiny_cnn_board/
+hw/vivado/tiny_cnn_vitis/
+hw/lcdcam/rps_cam/
+hw/lcdcam/rps_cam_vitis/
+xsim.dir/
+*.wdb
+
+# Linux board app build output
+mnist_resnet18/project_rps/bin/
+mnist_resnet18/project_rps/build/
+mnist_resnet18/project_rps/target/
+sysroot/
+sd_card*/

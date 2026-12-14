@@ -1,0 +1,41 @@
+train 3360 (webcam 0)  val 496 (webcam 0)
+  ep1 it0/105 loss 1.449 acc 0.250 (1.1 img/s)
+  ep1 it20/105 loss 1.356 acc 0.351 (9.7 img/s)
+  ep1 it40/105 loss 1.212 acc 0.442 (12.1 img/s)
+  ep1 it60/105 loss 1.095 acc 0.523 (13.1 img/s)
+  ep1 it80/105 loss 1.002 acc 0.586 (13.6 img/s)
+  ep1 it100/105 loss 0.926 acc 0.633 (14.1 img/s)
+epoch 1: train acc 0.641  val acc 0.679  (274s)
+  confusion (rows=true rock/paper/scissors/none)
+   [89  0 18 17]
+   [36 21 55 12]
+   [ 10   2 110   2]
+   [  0   0   7 117]
+  ep2 it0/105 loss 0.638 acc 0.812 (8.4 img/s)
+  ep2 it20/105 loss 0.438 acc 0.908 (13.6 img/s)
+  ep2 it40/105 loss 0.441 acc 0.907 (13.8 img/s)
+  ep2 it60/105 loss 0.432 acc 0.914 (14.7 img/s)
+  ep2 it80/105 loss 0.422 acc 0.917 (15.1 img/s)
+  ep2 it100/105 loss 0.416 acc 0.920 (13.3 img/s)
+epoch 2: train acc 0.922  val acc 0.790  (260s)
+  confusion (rows=true rock/paper/scissors/none)
+   [105   0   1  18]
+   [30 68 16 10]
+   [16  3 96  9]
+   [  0   0   1 123]
+  ep3 it0/105 loss 0.368 acc 0.969 (8.3 img/s)
+  ep3 it20/105 loss 0.368 acc 0.946 (17.2 img/s)
+  ep3 it40/105 loss 0.357 acc 0.948 (17.4 img/s)
+  ep3 it60/105 loss 0.353 acc 0.950 (17.1 img/s)
+  ep3 it80/105 loss 0.351 acc 0.949 (17.1 img/s)
+  ep3 it100/105 loss 0.340 acc 0.953 (17.0 img/s)
+epoch 3: train acc 0.954  val acc 0.873  (206s)
+  confusion (rows=true rock/paper/scissors/none)
+   [120   0   0   4]
+   [35 76  8  5]
+   [  4   5 113   2]
+   [  0   0   0 124]
+  ep4 it0/105 loss 0.372 acc 0.906 (9.8 img/s)
+  ep4 it20/105 loss 0.282 acc 0.976 (17.1 img/s)
+  ep4 it40/105 loss 0.279 acc 0.980 (17.4 img/s)
+  ep4 it60/105 loss 0.280 acc 0.977 (17.4 img/s)

@@ -1,0 +1,4 @@
+numpy>=2.0
+opencv-python>=4.8,<5      # OpenCV 5 removed the Caffe importer used by rps/game_demo.py
+torch>=2.2
+torchvision>=0.17

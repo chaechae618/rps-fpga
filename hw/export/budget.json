@@ -1,0 +1,15 @@
+{
+ "weights_bytes": 4552,
+ "bias_bytes": 176,
+ "feature_map_bytes": {
+  "in": 1024,
+  "relu1": 8192,
+  "pool1": 2048,
+  "pool2": 1024,
+  "pool3": 256
+ },
+ "macs_per_frame": 517120,
+ "max_abs_acc_in_vectors": 69692,
+ "cycles_per_frame_at_1_mac": 517120,
+ "ms_per_frame_1mac_100MHz": 5.1712
+}

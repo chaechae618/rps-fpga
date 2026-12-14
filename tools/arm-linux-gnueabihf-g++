@@ -1,0 +1,9 @@
+#!/bin/sh
+# C++ against the board's GCC 10.2 libstdc++ headers. GCC 13 treats a few names used
+# inside those headers as builtins, so rename them (consistently) with the preprocessor.
+H="$SDKTARGETSYSROOT/usr/include/c++/10.2.0"
+exec "$REAL_TOOLCHAIN/arm-linux-gnueabihf-g++.exe" -B"$GCC_RT" -L"$GCC_RT" -fcommon \
+    -nostdinc++ -isystem "$H" -isystem "$H/arm-xilinx-linux-gnueabi" \
+    -D__remove_cv=__lbt_remove_cv \
+    -D__is_nothrow_convertible=__lbt_is_nothrow_convertible \
+    "$@"

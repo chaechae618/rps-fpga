@@ -1,0 +1,5 @@
+{
+    "target"   : "DPUCZDX8G", 
+    "dcf"      : "common/fmc_dpu.dcf",
+    "cpu_arch" : "arm32"
+}

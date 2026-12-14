@@ -1,0 +1,72 @@
+train 3495: cgi 1260 + webcam 768 x2  |  val: cgi 496, webcam 136 (held-out time chunks)
+init from runs/cgi_only_ep3.pt
+  ep1 it0/109 loss 0.403 acc 0.938 (1.4 img/s)
+  ep1 it20/109 loss 0.484 acc 0.896 (8.9 img/s)
+  ep1 it40/109 loss 0.448 acc 0.910 (10.4 img/s)
+  ep1 it60/109 loss 0.420 acc 0.924 (10.8 img/s)
+  ep1 it80/109 loss 0.409 acc 0.931 (11.6 img/s)
+  ep1 it100/109 loss 0.389 acc 0.938 (12.0 img/s)
+epoch 1: train acc 0.939  (310s)
+  val CGI: acc 0.879   confusion rows=true cols=pred (rock/paper/scissors/none)
+       116     0     1     7
+        33    80     5     6
+         0     4   117     3
+         1     0     0   123
+  val WEBCAM (real hands): acc 0.978   confusion rows=true cols=pred (rock/paper/scissors/none)
+        34     0     0     0
+         0    31     2     1
+         0     0    34     0
+         0     0     0    34
+  ep2 it0/109 loss 0.302 acc 0.969 (8.6 img/s)
+  ep2 it20/109 loss 0.333 acc 0.955 (11.7 img/s)
+  ep2 it40/109 loss 0.333 acc 0.954 (10.8 img/s)
+  ep2 it60/109 loss 0.325 acc 0.957 (11.5 img/s)
+  ep2 it80/109 loss 0.319 acc 0.960 (11.9 img/s)
+  ep2 it100/109 loss 0.320 acc 0.960 (11.7 img/s)
+epoch 2: train acc 0.960  (314s)
+  val CGI: acc 0.889   confusion rows=true cols=pred (rock/paper/scissors/none)
+       119     1     2     2
+        31    82    11     0
+         3     2   118     1
+         1     0     1   122
+  val WEBCAM (real hands): acc 0.971   confusion rows=true cols=pred (rock/paper/scissors/none)
+        34     0     0     0
+         0    31     3     0
+         1     0    33     0
+         0     0     0    34
+  ep3 it0/109 loss 0.496 acc 0.938 (5.8 img/s)
+  ep3 it20/109 loss 0.308 acc 0.969 (10.5 img/s)
+  ep3 it40/109 loss 0.305 acc 0.967 (10.7 img/s)
+  ep3 it60/109 loss 0.294 acc 0.972 (11.1 img/s)
+  ep3 it80/109 loss 0.295 acc 0.972 (11.6 img/s)
+  ep3 it100/109 loss 0.291 acc 0.974 (11.9 img/s)
+epoch 3: train acc 0.973  (302s)
+  val CGI: acc 0.901   confusion rows=true cols=pred (rock/paper/scissors/none)
+       119     0     2     3
+        31    85     8     0
+         2     2   119     1
+         0     0     0   124
+  val WEBCAM (real hands): acc 0.963   confusion rows=true cols=pred (rock/paper/scissors/none)
+        34     0     0     0
+         1    30     3     0
+         1     0    33     0
+         0     0     0    34
+  ep4 it0/109 loss 0.242 acc 1.000 (8.0 img/s)
+  ep4 it20/109 loss 0.271 acc 0.978 (12.7 img/s)
+  ep4 it40/109 loss 0.272 acc 0.976 (12.3 img/s)
+  ep4 it60/109 loss 0.272 acc 0.977 (12.1 img/s)
+  ep4 it80/109 loss 0.272 acc 0.979 (12.1 img/s)
+  ep4 it100/109 loss 0.275 acc 0.980 (12.5 img/s)
+epoch 4: train acc 0.979  (288s)
+  val CGI: acc 0.891   confusion rows=true cols=pred (rock/paper/scissors/none)
+       119     0     2     3
+        33    81    10     0
+         4     2   118     0
+         0     0     0   124
+  val WEBCAM (real hands): acc 0.978   confusion rows=true cols=pred (rock/paper/scissors/none)
+        34     0     0     0
+         1    31     2     0
+         0     0    34     0
+         0     0     0    34
+best val acc 0.978 -> C:\Users\leechaewon\ai_starter_kit\rps\runs\best.pt
+exit=0

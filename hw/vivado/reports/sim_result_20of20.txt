@@ -1,0 +1,24 @@
+# RTL simulation (Vivado xsim 2025.2), tb_core: 20 test images, pool1/2/3 + logits + class compared bit-exactly with the Python golden model
+# class: 0 rock, 1 paper, 2 scissors, 3 none
+
+img00  class 1  BIT-EXACT  cycles 93133
+img01  class 0  BIT-EXACT  cycles 93133
+img02  class 1  BIT-EXACT  cycles 93133
+img03  class 0  BIT-EXACT  cycles 93133
+img04  class 3  BIT-EXACT  cycles 93133
+img05  class 3  BIT-EXACT  cycles 93133
+img06  class 3  BIT-EXACT  cycles 93133
+img07  class 2  BIT-EXACT  cycles 93133
+img08  class 1  BIT-EXACT  cycles 93133
+img09  class 0  BIT-EXACT  cycles 93133
+img10  class 3  BIT-EXACT  cycles 93133
+img11  class 0  BIT-EXACT  cycles 93133
+img12  class 3  BIT-EXACT  cycles 93133
+img13  class 0  BIT-EXACT  cycles 93133
+img14  class 3  BIT-EXACT  cycles 93133
+img15  class 3  BIT-EXACT  cycles 93133
+img16  class 0  BIT-EXACT  cycles 93133
+img17  class 0  BIT-EXACT  cycles 93133
+img18  class 0  BIT-EXACT  cycles 93133
+img19  class 0  BIT-EXACT  cycles 93133
+TB_CORE PASS (20 images, all layers bit-exact)
