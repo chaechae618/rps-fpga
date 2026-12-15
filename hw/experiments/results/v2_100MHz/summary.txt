@@ -1,0 +1,4 @@
+tag=v2_100MHz period=10.000ns WNS=0.153 WHS=0.104 failing_endpoints=0 Fmax~101.6MHz
+LUT=519 (0.98%) FF=335 (0.31%) BRAM=3.5 (2.50%) DSP=9 (4.09%)
+Power total=0.124W dynamic=0.021W
+critical path: u_core/u_engine/u_requant/s1_reg[3]/C -> u_core/u_engine/u_requant/y_reg[7]/D  levels=11

@@ -121,6 +121,8 @@ Timing, resources and measured performance
 
 The design first targeted 100 MHz and missed it (WNS −0.616 ns, about 94 MHz maximum). The critical path runs from the feature-map BRAM through the 8×8 multiply into the accumulator, and the multipliers had been mapped to LUTs. The clock was lowered to 83.333 MHz (IO PLL 1000 MHz / 12) rather than pipelining the MAC. One inference takes 93,133 cycles: 1.12 ms at 83 MHz, or about 1.9 ms on the 50 MHz bus in the camera design. This is well under the 33 ms frame period.
 
+A follow-up experiment ([hw/experiments](hw/experiments/README.md)) rebuilt the MAC in two more structures with identical, bit-exact results. Mapping the multipliers to DSP48E1 closes 100 MHz with 62 % fewer LUTs (0.93 ms per image), and adding two pipeline registers in each lane raises the maximum clock to about 108 MHz. The board and camera designs still use the original LUT-multiplier version.
+
 Validation
 ----------
 

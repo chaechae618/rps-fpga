@@ -35,3 +35,5 @@ mnist_resnet18/project_rps/build/
 mnist_resnet18/project_rps/target/
 sysroot/
 sd_card*/
+hw/experiments/work/
+hw/experiments/results/*/build/

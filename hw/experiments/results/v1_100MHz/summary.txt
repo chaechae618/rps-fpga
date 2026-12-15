@@ -1,0 +1,4 @@
+tag=v1_100MHz period=10.000ns WNS=-0.616 WHS=0.028 failing_endpoints=92 Fmax~94.2MHz
+LUT=1375 (2.58%) FF=663 (0.62%) BRAM=3.5 (2.50%) DSP=1 (0.45%)
+Power total=0.129W dynamic=0.025W
+critical path: u_core/u_buf_a/mem_reg/CLKBWRCLK -> u_core/u_engine/g_lane[3].u_lane/acc_reg[24]/D  levels=13
