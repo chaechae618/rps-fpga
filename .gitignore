@@ -37,3 +37,8 @@ sysroot/
 sd_card*/
 hw/experiments/work/
 hw/experiments/results/*/build/
+
+# local secrets: never commit
+.env
+.env.*
+!.env.example
