@@ -23,6 +23,12 @@
 | Teammate | Jieun Han: accelerator RTL, Vivado implementation, camera and LCD integration |
 | Result | Camera → accelerator → LCD running in real time on the board, 20/20 bit-exact |
 
+## 📌 Overview
+
+RPS-FPGA recognises rock, paper and scissors hand gestures and plays a live game on the Libertron AI Starter Kit (Zynq-7000 XC7Z020-1CLG484). The kit's camera captures the hand. A small INT8 convolutional network classifies it on a **CNN accelerator written from scratch in Verilog**, which replaces the vendor DPU. The result is drawn over the live camera image on the 7-inch LCD. The accelerator uses about 3 % of the device, classifies one 32×32 frame in 93,133 cycles (1.9 ms at 50 MHz), and matches the integer golden model bit for bit on the board for all 20 test images.
+
+The repository holds the complete flow. It covers data capture and training on a PC, quantization with a bit-exact Python reference, RTL with simulation testbenches, Vivado 2025.2 projects in Tcl, bare-metal Vitis 2025.2 software for board verification, and the camera game. An earlier ResNet18 version is kept for the kit's Linux and DPU flow. It shares the dataset pipeline and shows why the network was redesigned for on-chip memory.
+
 ## 💡 Why this exists
 
 > 🎥 *The board ships with a digit classifier that scores 98 %. Hold a real piece of paper in front of its camera and it gets one in four right.*
