@@ -9,7 +9,7 @@ MNIST 예제의 뼈대는 그대로 쓴다: **카메라 → 녹색 박스(300,12
 |---|---|---|---|
 | 학습 | Docker 안 Caffe(GPU) | `train.py`: PyTorch, PC CPU, ImageNet 사전학습 + 배경 합성 증강 | PC ✅ |
 | 모델 테스트 | `classification.py` (Caffe) | `export_caffe.py`의 검증 단계 (OpenCV로 Caffe 파일 실행) | PC ✅ |
-| 양자화·컴파일 | `vai_q_caffe`, `vai_c_caffe` | 동일. `rps_resnet18/run_vitis_ai.sh` 한 번 실행 | **Docker** ⏸ |
+| 양자화, 컴파일 | `vai_q_caffe`, `vai_c_caffe` | 동일. `rps_resnet18/run_vitis_ai.sh` 한 번 실행 | **Docker** ⏸ |
 | 하이브리드 컴파일 | `debug.sh` | `build_rps.sh` (Windows, Vitis 2025.2 컴파일러) | PC ✅ |
 | 실행 | `start.sh` | 동일 (`sd_card_rps/`) | **보드** ⏸ |
 
@@ -47,7 +47,7 @@ cd /workspace/rps_resnet18        # 이 폴더를 Vitis-AI 디렉토리에 복�
 bash run_vitis_ai.sh              # → compile/dpu_rps_resnet18_0.elf
 ```
 생성된 `compile/dpu_rps_resnet18_0.elf`를 `rps/rps_resnet18/compile/`에 두고 `bash build_rps.sh` →
-`sd_card_rps/` 완성. 학습은 PC에서 끝났으므로 Docker는 CPU판으로 충분하다 (양자화·컴파일 수 분).
+`sd_card_rps/` 완성. 학습은 PC에서 끝났으므로 Docker는 CPU판으로 충분하다 (양자화, 컴파일 수 분).
 
 ## 보드에서
 
@@ -59,7 +59,7 @@ bash run_vitis_ai.sh              # → compile/dpu_rps_resnet18_0.elf
 
 | 모델 | 실제 손 사진 정확도 |
 |---|---|
-| CGI 손만 학습 (cgi_only_ep3.pt) | 75.4% (가위·보를 "없음"으로 놓침) |
+| CGI 손만 학습 (cgi_only_ep3.pt) | 75.4% (가위와 보를 "없음"으로 놓침) |
 | + 웹캠 내 손 904장 추가 학습 (final_rps.pt) | **97.8%** (학습에 안 쓴 시간 구간 136장) |
 
 - Caffe 변환 검증: PyTorch와 확률 차이 최대 5e-6, 300/300 일치
@@ -69,5 +69,5 @@ bash run_vitis_ai.sh              # → compile/dpu_rps_resnet18_0.elf
 ## 정확도를 올리려면
 
 CGI 손 사진만으로는 실제 카메라와 차이가 있다(MNIST 실패 원인과 같은 종류).
-`capture.py`로 **실제 카메라에서** 클래스당 150장 이상(손 위치·각도·거리·조명 바꿔가며) 찍고 다시
+`capture.py`로 **실제 카메라에서** 클래스당 150장 이상(손 위치, 각도, 거리, 조명 바꿔가며) 찍고 다시
 `train.py` → `export_caffe.py`. 보드 카메라 영상이 웹캠과 다르면, 보드에서 찍은 프레임도 같은 폴더에 넣으면 된다.

@@ -1,0 +1,14 @@
+# Output of pc_test/diag/robustness.py
+# Vendor MNIST ResNet18 (tutorial deploy.caffemodel), 150 random dataset test images,
+# one webcam-like degradation at a time, then the board preprocessing (threshold 100 -> binary).
+clean (dataset)                           98.0%
+stroke thinner x2                         80.0%
+stroke thinner x4                         16.0%
+digit 60% size                            69.3%
+digit 35% size                             8.0%
+off-center 50px                           80.7%
+grey paper 150/ink 60                     98.0%
+dim paper 95/ink 40                        8.0%
+shadow gradient                           98.0%
+blur                                      98.0%
+thin + small + grey (typical webcam)      24.7%

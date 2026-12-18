@@ -9,6 +9,36 @@ RPS-FPGA recognises rock, paper and scissors hand gestures and plays a live game
 
 The repository holds the complete flow. It covers data capture and training on a PC, quantization with a bit-exact Python reference, RTL with simulation testbenches, Vivado 2025.2 projects in Tcl, bare-metal Vitis 2025.2 software for board verification, and the camera game. An earlier ResNet18 version is kept for the kit's Linux and DPU flow. It shares the dataset pipeline and shows why the network was redesigned for on-chip memory.
 
+| | |
+| --- | --- |
+| Context | Hongik University, *AI Semiconductor Comprehensive Design*, Fall 2026, team of two |
+| My role | Model design and training, real-hand data collection, INT8 quantization, integer golden model, Vitis board verification |
+| Teammate | Jieun Han: accelerator RTL, Vivado implementation, camera and LCD integration |
+| Result | Camera → accelerator → LCD running in real time on the board, 20/20 bit-exact |
+
+Why this project
+----------------
+
+The kit comes with an MNIST demo that runs a ResNet18 on the vendor DPU. It scores 98 % on its own dataset images. Pointed at a real webcam, it fell apart: under webcam-like conditions (thin strokes, small digits, grey paper) the same model scored **24.7 %** (`pc_test/diag/robustness_result.txt`). The board binarizes the input at a fixed threshold, the model had only seen thick centred digits, and there was no class for "nothing in the box".
+
+That gap set two goals. First, build an AI system that works with a **real camera**, not only on a benchmark. Second, the course asked for hardware, and running a closed DPU block teaches nothing about how inference is computed, so **design the CNN compute ourselves in RTL** and integrate it into a working product. Rock-paper-scissors was chosen over recycling classification and face state detection because it reuses the camera and LCD loop, has a public starting dataset, and makes a demo anyone understands in two seconds.
+
+Design decisions
+----------------
+
+| Decision | Alternative we rejected | Why |
+| --- | --- | --- |
+| Four classes including `none` | Three gesture classes | An always-on camera sees "no hand" most of the time. The MNIST demo failed partly because it had no such class |
+| Record 904 real-hand photos | Train on the CGI dataset with heavy augmentation | CGI-only training gave 75.4 % on real hands and labelled almost every hand "scissors". Real photos lifted it to 97.8 % |
+| Validate on 16-frame time blocks | Random split | Consecutive frames are near-duplicates, so a random split leaks the answer and inflates accuracy |
+| Tiny CNN, 4.5 KB of weights | ResNet18, about 11 MB | ResNet18 is 18× larger than on-chip memory and needs 1.8 G MACs per frame. The tiny CNN keeps every weight in BRAM |
+| INT8 arithmetic | Floating point | DSP slices are integer multipliers. Accuracy cost was 91.2 % to 89.7 % |
+| Golden model before RTL | Write RTL and compare final labels only | A bit-exact reference for every layer turns "wrong answer" into "wrong layer, wrong image" |
+| HW/SW co-design | All in hardware, or all on the ARM | Repetitive multiply-accumulate goes to the fabric; preprocessing and game rules stay in C where they are easy to change |
+| Lower the clock to 83.3 MHz | Pipeline the MAC before the demo | 1 ms of compute against a 33 ms frame left no need for speed, and changing the schedule late was the bigger risk. Revisited in the PPA experiment |
+
+The full decision log, including what failed at each step, is in [docs/JOURNEY.md](docs/JOURNEY.md).
+
 Installation and usage
 ----------------------
 
@@ -66,7 +96,7 @@ How the accelerator computes a label
 
 The network takes a 32×32 grayscale input. It applies conv 3×3 (1→8), ReLU and max-pool, then conv 3×3 (8→16), ReLU and max-pool, then conv 3×3 (16→16), ReLU and max-pool, then a fully connected layer (256→4). That is 4,636 parameters (4.5 KB of INT8 weights) and 517,120 multiply-accumulates. INT8 accuracy on held-out real hands is 89.7 %, against 91.2 % for the float model.
 
-1. **Fix the integer arithmetic.** Each layer computes `acc = Σ w·a + b` with int8 weights, uint8 activations and a 25-bit accumulator, then requantizes as `clamp((acc·M + 2^(S−1)) >> S, 0, 255)`. Here M < 2^16 and S is a per-layer shift, so one DSP covers it. `golden_forward` in `hw/tiny_cnn.py` is the specification that the RTL must match exactly.
+1. **Fix the integer arithmetic.** Each layer computes `acc = Σ w×a + b` with int8 weights, uint8 activations and a 25-bit accumulator, then requantizes as `clamp((acc×M + 2^(S−1)) >> S, 0, 255)`. Here M < 2^16 and S is a per-layer shift, so one DSP covers it. `golden_forward` in `hw/tiny_cnn.py` is the specification that the RTL must match exactly.
 2. **Reuse one set of eight MAC lanes.** `conv_engine` runs every layer on the same eight lanes, one output channel per lane. Each input pixel is read once and shared by all eight lanes. The FC layer runs on the same engine.
 3. **Pool while computing.** The four outputs of a 2×2 window are computed back to back, and only their maximum is written. Feature maps alternate between two 2 KB buffers (A→B→A→B). Weights (697 × 64 bit) and biases live in on-chip ROM, so no external memory is involved. All map sizes are powers of two, so addresses come from shifts and ORs rather than multipliers.
 4. **Keep the schedule simple.** Accumulate, requantize, pool and write run in sequence rather than overlapping. This costs about 20 % more cycles (64,830 → 93,133) but keeps the control logic and debugging straightforward. `hw/arch_model.py` is a cycle-level model of this schedule.
@@ -82,7 +112,7 @@ The ARM writes 1,024 pixels and starts the accelerator over AXI4-Lite. The regis
 | `0x020` | CYCLES |
 | `0x1000`–`0x1FFC` | IMG, one pixel per word |
 
-In the camera game, the ARM averages the 224×224 box at (300, 128) of each camera frame into 32×32 grayscale using 7×7 block means, then runs the accelerator. A gesture counts as played when the top-1 to top-2 logit margin stays at or above 20,000 (about 1.2 nats) for 0.5 s. The next round starts after the hand has been away for 0.5 s.
+In the camera game, the ARM averages the 224×224 box at (300, 128) of each camera frame into 32×32 grayscale using 7×7 block means, then runs the accelerator. A gesture counts as played when the top-1 to top-2 logit margin stays at or above 20,000 (about 1.2 nats) for 0.5 s. The next round starts after the hand has been away for 0.5 s. The margin and hold time exist because a hand moving into position produces frames where two classes score almost equally, and a per-frame decision flickers.
 
 Outputs and design files
 ------------------------
@@ -95,9 +125,11 @@ Outputs and design files
 | `hw/vivado/`, `hw/lcdcam/` | Project and bitstream Tcl scripts, plus timing and utilization reports |
 | `hw/vitis/` | Board test: driver, 20 embedded vectors, OCM linker script |
 | `hw/lcdcam/sw/` | Camera game: video setup, overlay text, game loop |
+| `hw/experiments/` | PPA follow-up: three MAC structures with reports |
 | `rps/` | ResNet18 pipeline: capture, training, Caffe export, PC game demo, Vitis-AI scripts |
 | `mnist_resnet18/project_rps/` | ResNet18 Linux board app for the kit's DPU image, built on Windows by `build_rps.sh` |
 | `pc_test/` | Diagnosis of the original MNIST tutorial under webcam conditions |
+| `docs/JOURNEY.md` | Decision log: what was tried, what failed, what changed |
 
 ### Porting the vendor camera design
 
@@ -110,8 +142,37 @@ The kit's camera, DDR and LCD logic is shipped as a Vivado 2022.2 tutorial desig
 
 Register offsets were checked against the 2025.2 drivers and are unchanged. The accelerator sits at `0x4003_0000` because `0x4000_0000` is taken by the FMC registers.
 
-Timing, resources and measured performance
-------------------------------------------
+Evaluation
+----------
+
+The project was evaluated on four separate questions, because a correct label from the board can hide a wrong layer, and a bit-exact accelerator can still run a bad model.
+
+### 1. Does the model recognise real hands?
+
+All accuracies are on held-out real-hand photos from time blocks never used in training.
+
+| Model | Training data | Real-hand accuracy |
+| --- | --- | --- |
+| Vendor MNIST ResNet18 (baseline, digits) | MNIST-style digits | 98.0 % clean, 24.7 % under webcam conditions |
+| ResNet18, RPS | CGI only | 75.4 % |
+| ResNet18, RPS | CGI + 904 real photos | 97.8 % |
+| Tiny CNN, float | CGI + real photos | 91.2 % |
+| **Tiny CNN, INT8 (deployed)** | CGI + real photos | **89.7 %** |
+
+The tiny CNN gives up about 8 points against ResNet18 in exchange for being 2,400× smaller. In the game this cost is reduced further by the 0.5 s hold rule, which needs a stable decision across about 15 frames rather than one.
+
+### 2. Is the hardware exactly correct?
+
+| Check | Scope | Result |
+| --- | --- | --- |
+| `tb_requant` | 12,045 boundary and random requantization cases | All pass |
+| `tb_core` | pool1, pool2, pool3, logits and class, 20 images | Bit-exact |
+| `tb_axi` | Full AXI4-Lite register protocol | Pass |
+| Board (`hw/vitis/main.c`) | Same 20 images through the PS | `RESULT: 20/20 bit-exact -> PASS` |
+
+The recorded UART output is in `hw/vivado/reports/board_test_result_20of20.txt`. Two of the 20 images (img13, img19) disagree with their human label but agree with the golden model. These are model errors, not hardware errors. That log also prints `total 341 us`. This is a display bug, caused by a missing pair of parentheses in a timer macro, and was fixed afterwards. The real end-to-end time is about 1.36 ms.
+
+### 3. Is it fast and small enough?
 
 | Design | Clock | WNS / WHS | LUT | BRAM | DSP |
 | --- | --- | --- | --- | --- | --- |
@@ -119,16 +180,39 @@ Timing, resources and measured performance
 | Board verification (PS + accelerator) | 83.333 MHz | +0.412 / +0.099 ns | 3.3 % | 2.5 % | 0.5 % |
 | Camera game (full video pipeline) | 50 MHz register bus | +0.383 / +0.016 ns | 37 % | 13.6 % | 15 % |
 
-The design first targeted 100 MHz and missed it (WNS −0.616 ns, about 94 MHz maximum). The critical path runs from the feature-map BRAM through the 8×8 multiply into the accumulator, and the multipliers had been mapped to LUTs. The clock was lowered to 83.333 MHz (IO PLL 1000 MHz / 12) rather than pipelining the MAC. One inference takes 93,133 cycles: 1.12 ms at 83 MHz, or about 1.9 ms on the 50 MHz bus in the camera design. This is well under the 33 ms frame period.
+The design first targeted 100 MHz and missed it (WNS −0.616 ns, about 94 MHz maximum). The critical path runs from the feature-map BRAM through the 8×8 multiply into the accumulator, and the multipliers had been mapped to LUTs. The clock was lowered to 83.333 MHz (IO PLL 1000 MHz / 12) rather than pipelining the MAC. One inference takes 93,133 cycles: 1.12 ms at 83 MHz, or about 1.9 ms on the 50 MHz bus in the camera design. That is about 17× faster than the 33 ms frame period of a 30 fps camera, so the accelerator is never the bottleneck of the game.
 
-A follow-up experiment ([hw/experiments](hw/experiments/README.md)) rebuilt the MAC in two more structures with identical, bit-exact results. Mapping the multipliers to DSP48E1 closes 100 MHz with 62 % fewer LUTs (0.93 ms per image), and adding two pipeline registers in each lane raises the maximum clock to about 108 MHz. The board and camera designs still use the original LUT-multiplier version.
+### 4. Does it work as a product?
 
-Validation
-----------
+The full camera → DDR → ARM preprocessing → accelerator → game logic → LCD overlay loop runs in real time on the board, with rock, paper and scissors recorded in demo videos. The known weak point is the camera domain: the model was trained on laptop webcam photos, and the board camera has different colour, brightness and noise.
+
+### Limitations
+
+- The 89.7 % figure is measured on laptop webcam photos, not on frames from the board camera.
+- Power numbers in `hw/experiments` are vectorless estimates and only indicate a trend.
+- The 20 hardware test vectors prove arithmetic equivalence, not model quality. Model quality is measured separately in table 1.
+
+Run the hardware checks with:
 
     bash hw/sim/run_sim.sh all
 
-`tb_requant` checks 12,045 boundary and random cases. `tb_core` compares pool1, pool2, pool3, the logits and the class for all 20 vectors against the golden model. `tb_axi` drives the full AXI register protocol. On the board, `hw/vitis/main.c` repeats the 20-image comparison through the PS. The recorded UART output is in `hw/vivado/reports/board_test_result_20of20.txt`, ending in `RESULT: 20/20 bit-exact -> PASS`. Two of the 20 images (img13, img19) disagree with their human label but agree with the golden model. These are model errors, not hardware errors. That log also prints `total 341 us`. This is a display bug, caused by a missing pair of parentheses in a timer macro, and was fixed afterwards. The real end-to-end time is about 1.36 ms.
+What came next
+--------------
+
+**PPA follow-up (done).** The 83.3 MHz decision was revisited after the demo. The accelerator was rebuilt in two more structures with identical, bit-exact results ([hw/experiments](hw/experiments/README.md)). Mapping the multipliers to DSP48E1 closes 100 MHz with 62 % fewer LUTs (0.93 ms per image), and adding two pipeline registers in each lane raises the maximum clock to about 108 MHz. The board and camera designs still use the original LUT-multiplier version because that is the one verified on the board.
+
+**Roadmap.**
+
+1. Move the board and camera designs to the DSP version (V2), which is smaller and faster at the same function.
+2. Close the camera domain gap: record frames from the board camera itself with `capture.py`, retrain, and report accuracy on board frames.
+3. Pipeline the requantization shift, the next critical path, to go beyond 108 MHz.
+4. For larger inputs, compute all nine taps of a 3×3 window in parallel with a line buffer (72 MACs). The current engine does not need one because memory bandwidth and MAC throughput are already matched one to one.
+5. Revisit ResNet-class models with weights streamed from DDR, and compare that engine with the vendor DPU on the same board.
+
+What I learned
+--------------
+
+The hardest bugs in this project were not in the Verilog. They were in the data: a demo that scored 98 % and failed at the camera, a dataset that taught "scissors", a validation split that would have hidden the problem. Building a bit-exact reference before the hardware turned every later failure into a question with one answer, and it is the habit I would keep for any model that leaves the PC.
 
 License
 -------

@@ -19,7 +19,7 @@
 
 ## 2. PS 설정 (스크립트가 Lab 02 방식으로 적용해 둠)
 
-Lab 02 (2-2절)와 같은 방식: **ZedBoard 프리셋 → UART1 + GPIO MIO만, Quad SPI·Timer 0 끔,
+Lab 02 (2-2절)와 같은 방식: **ZedBoard 프리셋 → UART1 + GPIO MIO만, Quad SPI, Timer 0 끔,
 DDR 끔(프로그램은 OCM에서 실행)**, Block Automation은 "Apply Board Preset" 해제.
 Lab 02와 다른 점은 PL 가속기를 쓰기 때문에 아래 3개를 **켜 둔** 것뿐이다.
 
@@ -62,7 +62,7 @@ img00  label paper     hw paper     golden paper     logits [...]  93133 cycles 
 RESULT: 20/20 bit-exact  ->  PASS
 ```
 
-- `BIT-EXACT` = 하드웨어 결과가 Python 정답 모델과 class·logits 4개 모두 일치 (HW 검증 기준)
+- `BIT-EXACT` = 하드웨어 결과가 Python 정답 모델과 class와 logits 4개 모두 일치 (HW 검증 기준)
 - 마지막 줄의 "classification vs true label"은 모델 정확도(18/20 예상)이며 HW 오류가 아님
 - cycles는 시뮬레이션과 같은 **93,133** 이 나와야 함
 
