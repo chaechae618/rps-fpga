@@ -1,13 +1,20 @@
-<p align="center">
-  <img src="docs/images/board_game_win.png" alt="Rock-paper-scissors game running on the AI Starter Kit" width="360">
-</p>
+<div align="center">
 
-RPS-FPGA
-========
+<img src="docs/images/board_game_win.png" alt="Rock-paper-scissors game running on the AI Starter Kit" width="360">
 
-RPS-FPGA recognises rock, paper and scissors hand gestures and plays a live game on the Libertron AI Starter Kit (Zynq-7000 XC7Z020-1CLG484). The kit's camera captures the hand. A small INT8 convolutional network classifies it on a **CNN accelerator written from scratch in Verilog**, which replaces the vendor DPU. The result is drawn over the live camera image on the 7-inch LCD. The accelerator uses about 3 % of the device, classifies one 32×32 frame in 93,133 cycles (1.9 ms at 50 MHz), and matches the integer golden model bit for bit on the board for all 20 test images.
+# ✊✋✌️ RPS-FPGA
 
-The repository holds the complete flow. It covers data capture and training on a PC, quantization with a bit-exact Python reference, RTL with simulation testbenches, Vivado 2025.2 projects in Tcl, bare-metal Vitis 2025.2 software for board verification, and the camera game. An earlier ResNet18 version is kept for the kit's Linux and DPU flow. It shares the dataset pipeline and shows why the network was redesigned for on-chip memory.
+### Rock, paper, scissors against an FPGA, on a CNN accelerator we wrote from scratch in Verilog
+
+<img src="https://img.shields.io/badge/Zynq--7000-XC7Z020-E01F27?style=for-the-badge&logo=xilinx&logoColor=white" alt="Zynq-7000 XC7Z020"> <img src="https://img.shields.io/badge/Verilog-RTL%20from%20scratch-4B5563?style=for-the-badge" alt="Verilog RTL from scratch"> <img src="https://img.shields.io/badge/INT8-bit%20exact-2563EB?style=for-the-badge" alt="INT8 bit exact"> <img src="https://img.shields.io/badge/PyTorch-training-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white" alt="PyTorch training">
+
+[Journey](docs/JOURNEY.md)
+
+</div>
+
+| 🎯 Problem | 🛠️ What I built | 📈 Result |
+|:--|:--|:--|
+| The kit's demo scored 98 % on its own images and **24.7 %** on a real webcam, and its DPU is a black box | A small INT8 CNN, its bit-exact golden model, and an accelerator in Verilog that replaces the DPU, driving a live camera game | **97.8 %** on real hands (75.4 % before real photos)<br>**1.9 ms** per frame at 50 MHz, about 3 % of the chip<br>Bit-exact on the board for all 20 test images |
 
 | | |
 | --- | --- |
@@ -16,15 +23,49 @@ The repository holds the complete flow. It covers data capture and training on a
 | Teammate | Jieun Han: accelerator RTL, Vivado implementation, camera and LCD integration |
 | Result | Camera → accelerator → LCD running in real time on the board, 20/20 bit-exact |
 
-Why this project
-----------------
+## 💡 Why this exists
 
-The kit comes with an MNIST demo that runs a ResNet18 on the vendor DPU. It scores 98 % on its own dataset images. Pointed at a real webcam, it fell apart: under webcam-like conditions (thin strokes, small digits, grey paper) the same model scored **24.7 %** (`pc_test/diag/robustness_result.txt`). The board binarizes the input at a fixed threshold, the model had only seen thick centred digits, and there was no class for "nothing in the box".
+> 🎥 *The board ships with a digit classifier that scores 98 %. Hold a real piece of paper in front of its camera and it gets one in four right.*
 
-That gap set two goals. First, build an AI system that works with a **real camera**, not only on a benchmark. Second, the course asked for hardware, and running a closed DPU block teaches nothing about how inference is computed, so **design the CNN compute ourselves in RTL** and integrate it into a working product. Rock-paper-scissors was chosen over recycling classification and face state detection because it reuses the camera and LCD loop, has a public starting dataset, and makes a demo anyone understands in two seconds.
+That demo hid two problems. The model had only seen clean, centred dataset images, so it fell apart on a real camera (**24.7 %** under webcam-like conditions), and the inference ran on a closed vendor block (the DPU) that teaches nothing about how a CNN is actually computed.
 
-Design decisions
-----------------
+So we set two goals for the course project:
+
+1. **Work on a real camera**, not just on a benchmark.
+2. **Compute the network ourselves in RTL** and ship it inside a product anyone understands in two seconds.
+
+Rock, paper, scissors won over recycling sorting and face-state detection: it reuses the camera and LCD loop, has a public starting dataset, and the demo explains itself.
+
+**The question:** can a hand-written accelerator on a small FPGA play a real-time game against a real hand?
+
+## 🏗️ Architecture
+
+```mermaid
+flowchart LR
+    subgraph PC["🖥️ On the PC"]
+        D1["📸 904 real hand photos<br/>plus CGI dataset"]:::input --> T["🧠 Train a tiny CNN<br/>PyTorch"]:::ai
+        T --> Q["🔢 INT8 quantisation"]:::rule
+        Q --> G["🧮 Bit-exact golden model<br/>Python integer math"]:::rule
+    end
+    subgraph FPGA["🔲 On the Zynq-7000"]
+        C["📷 Camera frame"]:::input --> P["✂️ Crop and resize to 32 x 32"]:::hw
+        P --> ACC["⚡ CNN accelerator<br/>Verilog, DSP slices"]:::hw
+        W[("🗄️ Weights in BRAM")]:::store --> ACC
+        ACC --> L["✊ ✋ ✌️ label"]:::out
+        L --> LCD["🖼️ 7-inch LCD game<br/>player vs board"]:::out
+    end
+    Q -- "weights.mem" --> W
+    G -.->|"same answer, bit for bit"| ACC
+    classDef input fill:#FFF3E0,stroke:#FB8C00,stroke-width:2px,color:#E65100
+    classDef ai fill:#EDE7F6,stroke:#7E57C2,stroke-width:2px,color:#4527A0
+    classDef rule fill:#E8F5E9,stroke:#43A047,stroke-width:2px,color:#1B5E20
+    classDef store fill:#E3F2FD,stroke:#1E88E5,stroke-width:2px,color:#0D47A1
+    classDef out fill:#FCE4EC,stroke:#D81B60,stroke-width:2px,color:#880E4F
+    classDef warn fill:#FFEBEE,stroke:#E53935,stroke-width:2px,color:#B71C1C
+    classDef hw fill:#ECEFF1,stroke:#546E7A,stroke-width:2px,color:#263238
+```
+
+## 🧭 Design decisions
 
 | Decision | Alternative we rejected | Why |
 | --- | --- | --- |
@@ -39,8 +80,7 @@ Design decisions
 
 The full decision log, including what failed at each step, is in [docs/JOURNEY.md](docs/JOURNEY.md).
 
-Installation and usage
-----------------------
+## 🚀 Quick start
 
 Tools: Python 3.11+ (tested with 3.12), Vivado and Vitis 2025.2 (Windows), Git Bash for the shell scripts.
 
@@ -76,8 +116,7 @@ In Vitis, create a platform from the XSA and an Empty Application. Copy `hw/viti
 
 Follow the same Vitis steps with `hw/lcdcam/sw/*.c, *.h` and the default linker script, which places the program in DDR. The FMC camera and LCD module must be mounted. See `hw/lcdcam/README.md`.
 
-Prepare the training data
--------------------------
+## 🗃️ Prepare the training data
 
 Image files are not committed. `rps/train.py` reads three sources under `rps/data/`:
 
@@ -91,8 +130,7 @@ Image files are not committed. `rps/train.py` reads three sources under `rps/dat
 
 Class order is `rock, paper, scissors, none` everywhere: the model output, the RTL `CLASS` register and the game.
 
-How the accelerator computes a label
-------------------------------------
+## ⚙️ How the accelerator computes a label
 
 The network takes a 32×32 grayscale input. It applies conv 3×3 (1→8), ReLU and max-pool, then conv 3×3 (8→16), ReLU and max-pool, then conv 3×3 (16→16), ReLU and max-pool, then a fully connected layer (256→4). That is 4,636 parameters (4.5 KB of INT8 weights) and 517,120 multiply-accumulates. INT8 accuracy on held-out real hands is 89.7 %, against 91.2 % for the float model.
 
@@ -114,8 +152,7 @@ The ARM writes 1,024 pixels and starts the accelerator over AXI4-Lite. The regis
 
 In the camera game, the ARM averages the 224×224 box at (300, 128) of each camera frame into 32×32 grayscale using 7×7 block means, then runs the accelerator. A gesture counts as played when the top-1 to top-2 logit margin stays at or above 20,000 (about 1.2 nats) for 0.5 s. The next round starts after the hand has been away for 0.5 s. The margin and hold time exist because a hand moving into position produces frames where two classes score almost equally, and a per-frame decision flickers.
 
-Outputs and design files
-------------------------
+## 📦 Outputs and design files
 
 | Path | What it contains |
 | --- | --- |
@@ -142,8 +179,10 @@ The kit's camera, DDR and LCD logic is shipped as a Vivado 2022.2 tutorial desig
 
 Register offsets were checked against the 2025.2 drivers and are unchanged. The accelerator sits at `0x4003_0000` because `0x4000_0000` is taken by the FMC registers.
 
-Evaluation
-----------
+## 📊 Evaluation
+
+> [!IMPORTANT]
+> Real-hand accuracy went from **75.4 %** (CGI only) to **97.8 %** after recording 904 real photos, and the accelerator matches the integer golden model **bit for bit** on the board.
 
 The project was evaluated on four separate questions, because a correct label from the board can hide a wrong layer, and a bit-exact accelerator can still run a bad model.
 
@@ -196,8 +235,7 @@ Run the hardware checks with:
 
     bash hw/sim/run_sim.sh all
 
-What came next
---------------
+## 🔭 What came next
 
 **PPA follow-up (done).** The 83.3 MHz decision was revisited after the demo. The accelerator was rebuilt in two more structures with identical, bit-exact results ([hw/experiments](hw/experiments/README.md)). Mapping the multipliers to DSP48E1 closes 100 MHz with 62 % fewer LUTs (0.93 ms per image), and adding two pipeline registers in each lane raises the maximum clock to about 108 MHz. The board and camera designs still use the original LUT-multiplier version because that is the one verified on the board.
 
@@ -209,12 +247,10 @@ What came next
 4. For larger inputs, compute all nine taps of a 3×3 window in parallel with a line buffer (72 MACs). The current engine does not need one because memory bandwidth and MAC throughput are already matched one to one.
 5. Revisit ResNet-class models with weights streamed from DDR, and compare that engine with the vendor DPU on the same board.
 
-What I learned
---------------
+## 🧠 What I learned
 
 The hardest bugs in this project were not in the Verilog. They were in the data: a demo that scored 98 % and failed at the camera, a dataset that taught "scissors", a validation split that would have hidden the problem. Building a bit-exact reference before the hardware turned every later failure into a question with one answer, and it is the habit I would keep for any model that leaves the PC.
 
-License
--------
+## 📄 License
 
 The code written for this project has no license file yet. Code derived from the Libertron tutorials (`hw/lcdcam/vendor/`, parts of `hw/lcdcam/sw/` and `mnist_resnet18/project_rps/`) and third-party data are listed in [THIRD_PARTY.md](THIRD_PARTY.md).
