@@ -47,6 +47,7 @@ Rock, paper, scissors won over recycling sorting and face-state detection: it re
 ## 🏗️ Architecture
 
 ```mermaid
+%%{init: {"htmlLabels": false}}%%
 flowchart LR
     subgraph PC["🖥️ On the PC"]
         D1["📸 904 real hand photos<br/>plus CGI dataset"]:::input --> T["🧠 Train a tiny CNN<br/>PyTorch"]:::ai
