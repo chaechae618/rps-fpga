@@ -14,7 +14,7 @@
 
 | 🎯 Problem | 🛠️ What I built | 📈 Result |
 |:--|:--|:--|
-| The kit's demo scored 98 % on its own images and **24.7 %** on a real webcam, and its DPU is a black box | A small INT8 CNN, its bit-exact golden model, and an accelerator in Verilog that replaces the DPU, driving a live camera game | **97.8 %** on real hands (75.4 % before real photos)<br>**1.9 ms** per frame at 50 MHz, about 3 % of the chip<br>Bit-exact on the board for all 20 test images |
+| The kit's demo scored 98 % on its own images and **24.7 %** on a real webcam, and its DPU is a black box | A small INT8 CNN, its bit-exact golden model, and an accelerator in Verilog that replaces the DPU, driving a live camera game | Deployed INT8 CNN: **89.7 %** on held-out real hands (ResNet18: 97.8 %, 75.4 % before real photos)<br>**1.9 ms** per frame at 50 MHz, about 3 % of the chip<br>Bit-exact on the board for all 20 test images |
 
 | | |
 | --- | --- |
@@ -189,7 +189,7 @@ Register offsets were checked against the 2025.2 drivers and are unchanged. The 
 ## 📊 Evaluation
 
 > [!IMPORTANT]
-> Real-hand accuracy went from **75.4 %** (CGI only) to **97.8 %** after recording 904 real photos, and the accelerator matches the integer golden model **bit for bit** on the board.
+> Recording 904 real photos lifted real-hand accuracy from **75.4 %** to **97.8 %** (ResNet18). The deployed INT8 tiny CNN, 2,400x smaller, scores **89.7 %**, and the accelerator matches its integer golden model **bit for bit** on the board.
 
 The project was evaluated on four separate questions, because a correct label from the board can hide a wrong layer, and a bit-exact accelerator can still run a bad model.
 
